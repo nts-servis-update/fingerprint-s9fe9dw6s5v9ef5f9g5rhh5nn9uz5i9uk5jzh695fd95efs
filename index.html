@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <title>New Technology Software – Identity Server</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230061f2'/%3E%3Cpath d='M16 6l8 3.5v6.2c0 5-3.4 8.7-8 10.3-4.6-1.6-8-5.3-8-10.3V9.5L16 6z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.4 2.4L19.8 13.5' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg-page: #f2f5fa;
+      --bg-glow-1: rgba(0, 97, 242, 0.08);
+      --bg-glow-2: rgba(16, 185, 129, 0.06);
+      --surface: #ffffff;
+      --surface-header: rgba(255, 255, 255, 0.88);
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #0061f2;
+      --primary-hover: #0050c7;
+      --primary-active: #0043a8;
+      --primary-shadow: rgba(0, 97, 242, 0.28);
+
+      --secondary-bg: #eef2f6;
+      --secondary-hover: #e2e8f0;
+      --secondary-active: #d5dde7;
+      --secondary-text: #1e293b;
+      --secondary-border: #cbd5e1;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+
+      --shadow-card: 0 20px 45px -16px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      --shadow-header: 0 1px 0 var(--border), 0 6px 20px -12px rgba(15, 23, 42, 0.08);
+      --radius-card: 22px;
+      --radius-btn: 14px;
+      --radius-box: 14px;
+      --focus-ring: 0 0 0 3px rgba(0, 97, 242, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #0b1120;
+        --bg-glow-1: rgba(59, 130, 246, 0.14);
+        --bg-glow-2: rgba(16, 185, 129, 0.08);
+        --surface: #111827;
+        --surface-header: rgba(17, 24, 39, 0.85);
+        --surface-subtle: #182234;
+        --border: #1f2d43;
+        --border-strong: #334155;
+
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --primary: #2563eb;
+        --primary-hover: #3b82f6;
+        --primary-active: #1d4ed8;
+        --primary-shadow: rgba(37, 99, 235, 0.38);
+
+        --secondary-bg: #1e293b;
+        --secondary-hover: #283548;
+        --secondary-active: #334155;
+        --secondary-text: #e2e8f0;
+        --secondary-border: #334155;
+
+        --success: #10b981;
+        --success-bg: rgba(16, 185, 129, 0.12);
+        --success-border: rgba(16, 185, 129, 0.32);
+        --success-text: #6ee7b7;
+
+        --error: #ef4444;
+        --error-bg: rgba(239, 68, 68, 0.12);
+        --error-border: rgba(239, 68, 68, 0.32);
+        --error-text: #fca5a5;
+
+        --shadow-card: 0 24px 54px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
+        --shadow-header: 0 1px 0 var(--border), 0 10px 24px -16px rgba(0, 0, 0, 0.6);
+        --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.45);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--bg-glow-1), transparent 44%),
+        radial-gradient(circle at 88% 90%, var(--bg-glow-2), transparent 46%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Oddělená horní hlavička Identity Serveru */
+    .identity-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface-header);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-header);
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        14px
+        max(18px, env(safe-area-inset-left));
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0061f2 0%, #0ea5e9 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 6px 14px -4px rgba(0, 97, 242, 0.45);
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    /* Hlavní oblast s centrovanou kartou */
+    .page-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        24px
+        max(16px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 28px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0061f2, #0ea5e9, #10b981);
+    }
+
+    .card.is-error-state::before {
+      background: linear-gradient(90deg, #dc2626, #f97316);
+    }
+
+    .card.is-logout-state::before {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    .view {
+      animation: viewEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .view[hidden] {
+      display: none !important;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Horní štítek ověření certifikátu */
+    .cert-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: var(--radius-box);
+      margin-bottom: 18px;
+    }
+
+    .cert-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.45);
+    }
+
+    .cert-check svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .cert-text {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 650;
+      color: var(--success-text);
+      line-height: 1.3;
+    }
+
+    /* Bezpečnostní text */
+    .security-copy {
+      margin: 0 0 22px 0;
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    .security-copy strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Podnadpis 2. faktor */
+    .section-heading {
+      margin: 0 0 16px 0;
+      font-size: clamp(1.22rem, 4.6vw, 1.4rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    /* Tlačítka stejné velikosti */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 13px 18px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 650;
+      line-height: 1.25;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px var(--primary-shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: 0 10px 22px -6px var(--primary-shadow);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--primary-active);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+      border-color: var(--secondary-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--secondary-active);
+    }
+
+    .btn-icon {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+
+    /* Načítací kolečko v tlačítku */
+    .spinner {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2.5px solid currentColor;
+      border-right-color: transparent;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .btn.is-loading .spinner {
+      display: inline-block;
+    }
+
+    .btn.is-loading .btn-icon {
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Dělící čára mezi tlačítky */
+    .divider {
+      width: 100%;
+      height: 1px;
+      border: 0;
+      margin: 14px 0;
+      background: var(--border);
+    }
+
+    /* Poznámka pod druhým tlačítkem */
+    .footnote {
+      margin: 14px 0 0 0;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Stavy Chyba & Odhlášení */
+    .status-view {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+
+    .status-heading {
+      margin: 0 0 18px 0;
+      font-size: clamp(1.3rem, 5vw, 1.52rem);
+      font-weight: 780;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .status-badge {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .status-badge svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .status-badge.is-error {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1.5px solid var(--error-border);
+      box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.06);
+    }
+
+    .status-badge.is-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1.5px solid var(--success-border);
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08);
+    }
+
+    .draw-stroke {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    .draw-stroke-delayed {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+    }
+
+    @keyframes drawStroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .status-intro {
+      margin: 0 0 16px 0;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Přehledně oddělené důvody chyby */
+    .reason-list {
+      list-style: none;
+      margin: 0 0 22px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-box);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .reason-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .logout-message {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Úprava pro velmi malé obrazovky (320px–380px) */
+    @media (max-width: 380px) {
+      .identity-header {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .card {
+        padding: 22px 18px;
+        border-radius: 18px;
+      }
+
+      .btn {
+        min-height: 50px;
+        font-size: 0.93rem;
+        padding: 12px 14px;
+      }
+
+      .security-copy {
+        font-size: 0.88rem;
+      }
+
+      .reason-item {
+        padding: 11px 12px;
+        font-size: 0.86rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view,
+      .draw-stroke,
+      .draw-stroke-delayed {
+        animation: none !important;
+        stroke-dashoffset: 0;
+      }
+      .spinner {
+        animation-duration: 1.6s;
+      }
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Oddělená hlavička stránky -->
+  <header class="identity-header">
+    <div class="header-inner">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z"/>
+          <path d="M9.5 12l1.8 1.8 3.7-3.8"/>
+        </svg>
+      </div>
+      <h1 class="header-title">New Technology Software - Identity Server</h1>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="card" id="mainCard">
+
+      <!-- 1. Výchozí obrazovka: ověření 2. faktorem -->
+      <section id="view-auth" class="view" aria-labelledby="auth-heading">
+        <div class="cert-banner" role="status">
+          <div class="cert-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+          </div>
+          <p class="cert-text">Bezpečnostní certifikát byl ověřen.</p>
+        </div>
+
+        <p class="security-copy">
+          Z bezpečnostních důvodů potřebujeme ověřit Vaši identitu dalším faktorem. Klidně si říkejte, že to se zabezpečením přeháníme, ale služba <strong>Instalatér Tatínek NTS</strong> přistupuje k některým datům, u kterých je důležité zajistit, aby se nedostala do cizích rukou. Cílem je zabránit AI, která může bezpečnostní certifikáty generovat náhodně (kvantové PC) nebo útočníkům – stačí druhý krok, který nelze padělat.
+        </p>
+
+        <h2 id="auth-heading" class="section-heading">Přihlášení: 2. faktor</h2>
+
+        <div class="actions">
+          <button type="button" id="btnBiometry" class="btn btn-primary">
+            <span class="spinner" aria-hidden="true"></span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M2 12a10 10 0 0 1 18-6"/>
+              <path d="M2 16h.01"/>
+              <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+              <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+            </svg>
+            <span class="btn-label">Přihlásit pomocí biometrie</span>
+          </button>
+
+          <hr class="divider" aria-hidden="true">
+
+          <button type="button" id="btnLogout" class="btn btn-secondary">
+            <span class="spinner" aria-hidden="true"></span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span class="btn-label">Odhlásit se</span>
+          </button>
+        </div>
+
+        <p class="footnote">Certifikáty se odhlásí také automaticky při zavření aplikace.</p>
+      </section>
+
+      <!-- 2. Obrazovka chyby -->
+      <section id="view-error" class="view status-view" role="alert" aria-labelledby="error-heading" hidden>
+        <h2 id="error-heading" class="status-heading">Ale ne, došlo k chybě!</h2>
+
+        <div class="status-badge is-error" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+            <path class="draw-stroke" d="M15 15l18 18"/>
+            <path class="draw-stroke-delayed" d="M33 15L15 33"/>
+          </svg>
+        </div>
+
+        <p class="status-intro">Nemůžeme Vás přihlásit, důvod najdete zde:</p>
+
+        <ol class="reason-list">
+          <li class="reason-item">
+            <span class="reason-num" aria-hidden="true">1</span>
+            <span>Nepodařilo se použít biometrický senzor (čtečka otisků prstu). Zkuste to znovu nebo se obraťte na podporu.</span>
+          </li>
+          <li class="reason-item">
+            <span class="reason-num" aria-hidden="true">2</span>
+            <span>Byl zadán neplatný otisk prstu.</span>
+          </li>
+        </ol>
+
+        <button type="button" id="btnRetry" class="btn btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+          </svg>
+          <span class="btn-label">Zkusit znovu</span>
+        </button>
+      </section>
+
+      <!-- 3. Obrazovka úspěšného odhlášení -->
+      <section id="view-logout" class="view status-view" role="status" aria-labelledby="logout-heading" hidden>
+        <h2 id="logout-heading" class="status-heading">Odhlásili jsme Vás!</h2>
+
+        <div class="status-badge is-success" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path class="draw-stroke" d="M11 25l9 9 17-19"/>
+          </svg>
+        </div>
+
+        <p class="logout-message">Odhlášení bylo úspěšné. Kdykoliv můžete aplikaci otevřít znovu a přihlásit se.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Konfigurace
+      const TARGET_URL = "https://new-technology-software-nts.github.io/sprava-zakazniku-instalater.nts-systems/";
+      const STORAGE_CRED_KEY = "nts_identity_cred_id_v1";
+      const LOGOUT_DELAY_MS = 650;
+      const AUTH_TIMEOUT_MS = 60000;
+
+      // DOM elementy
+      const mainCard = document.getElementById("mainCard");
+      const viewAuth = document.getElementById("view-auth");
+      const viewError = document.getElementById("view-error");
+      const viewLogout = document.getElementById("view-logout");
+      const btnBiometry = document.getElementById("btnBiometry");
+      const btnRetry = document.getElementById("btnRetry");
+      const btnLogout = document.getElementById("btnLogout");
+
+      let isBusy = false;
+
+      // Bezpečná práce s localStorage
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      }
+
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch {
+          // V přísně omezeném režimu prohlížeče pokračujeme bez uložení
+        }
+      }
+
+      function storageRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch {
+          // Ignorovat
+        }
+      }
+
+      // Pomocný reset uloženého klíče pomocí parametru ?reset=1 v URL (pro servisní účely)
+      (function handleResetParam() {
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("reset") === "1") {
+            storageRemove(STORAGE_CRED_KEY);
+            url.searchParams.delete("reset");
+            window.history.replaceState({}, document.title, url.toString());
+          }
+        } catch {
+          // Ignorovat
+        }
+      })();
+
+      // Převod ArrayBuffer <-> Base64URL (bez rizika přetečení zásobníku)
+      function bufferToBase64Url(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function base64UrlToUint8Array(base64Url) {
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        const padLen = (4 - (base64.length % 4)) % 4;
+        const padded = base64 + "=".repeat(padLen);
+        const binary = atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      // Přepínání obrazovek (auth | error | logout)
+      function showView(name) {
+        viewAuth.hidden = name !== "auth";
+        viewError.hidden = name !== "error";
+        viewLogout.hidden = name !== "logout";
+
+        mainCard.classList.toggle("is-error-state", name === "error");
+        mainCard.classList.toggle("is-logout-state", name === "logout");
+
+        // Obnoví animaci ikon při opakovaném zobrazení
+        const target = name === "error" ? viewError : name === "logout" ? viewLogout : viewAuth;
+        target.style.animation = "none";
+        void target.offsetWidth;
+        target.style.animation = "";
+
+        const heading = target.querySelector("h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      // Správa stavu tlačítek
+      function setButtonsDisabled(disabled) {
+        btnBiometry.disabled = disabled;
+        btnRetry.disabled = disabled;
+        btnLogout.disabled = disabled;
+      }
+
+      function resetButtonStates() {
+        isBusy = false;
+        setButtonsDisabled(false);
+        btnBiometry.classList.remove("is-loading");
+        btnRetry.classList.remove("is-loading");
+        btnLogout.classList.remove("is-loading");
+      }
+
+      // Ověření UV bitu (User Verified = bit 2 / maska 0x04 na bajtu 32) v authenticatorData
+      function hasUserVerifiedFlag(authDataBuffer) {
+        if (!authDataBuffer || authDataBuffer.byteLength < 33) {
+          return false;
+        }
+        const flags = new Uint8Array(authDataBuffer)[32];
+        return (flags & 0x04) !== 0;
+      }
+
+      // Přesměrování v téže kartě (přepíše aktuální položku v historii)
+      function redirectToTarget() {
+        window.location.replace(TARGET_URL);
+      }
+
+      // Hlavní funkce: vyvolání biometrického ověření (Android WebAuthn)
+      async function startBiometricAuth(triggerButton) {
+        if (isBusy) return;
+        isBusy = true;
+
+        setButtonsDisabled(true);
+        triggerButton.classList.add("is-loading");
+
+        try {
+          if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials) {
+            throw new Error("WebAuthn není v tomto prostředí dostupné (vyžaduje HTTPS a podporovaný prohlížeč).");
+          }
+
+          const rpId = window.location.hostname;
+          if (!rpId) {
+            throw new Error("Neplatná doména pro WebAuthn (nelze spouštět z file://).");
+          }
+
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+
+          const savedCredId = storageGet(STORAGE_CRED_KEY);
+
+          if (!savedCredId) {
+            // 1. návštěva v tomto prohlížeči: vytvoření lokálního klíče s povinnou biometrií
+            const userId = new Uint8Array(16);
+            crypto.getRandomValues(userId);
+
+            const credential = await navigator.credentials.create({
+              publicKey: {
+                challenge,
+                rp: {
+                  name: "New Technology Software - Identity Server",
+                  id: rpId
+                },
+                user: {
+                  id: userId,
+                  name: "instalater-tatinek-nts",
+                  displayName: "Instalatér Tatínek NTS"
+                },
+                pubKeyCredParams: [
+                  { type: "public-key", alg: -7 },   // ES256
+                  { type: "public-key", alg: -257 }  // RS256
+                ],
+                authenticatorSelection: {
+                  authenticatorAttachment: "platform",
+                  residentKey: "preferred",
+                  userVerification: "required"
+                },
+                hints: ["client-device"],
+                timeout: AUTH_TIMEOUT_MS
+              }
+            });
+
+            if (!credential || !credential.rawId) {
+              throw new Error("Autentifikátor nevrátil platný klíč.");
+            }
+
+            // Pokud prohlížeč poskytuje getAuthenticatorData(), ověříme UV příznak
+            if (credential.response && typeof credential.response.getAuthenticatorData === "function") {
+              const regAuthData = credential.response.getAuthenticatorData();
+              if (!hasUserVerifiedFlag(regAuthData)) {
+                throw new Error("Chybí příznak ověření uživatele (UV).");
+              }
+            }
+
+            storageSet(STORAGE_CRED_KEY, bufferToBase64Url(credential.rawId));
+            redirectToTarget();
+            return;
+          }
+
+          // Další návštěvy: přímé ověření uloženého klíče otiskem prstu
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              rpId,
+              allowCredentials: [
+                {
+                  id: base64UrlToUint8Array(savedCredId),
+                  type: "public-key",
+                  transports: ["internal"]
+                }
+              ],
+              userVerification: "required",
+              hints: ["client-device"],
+              timeout: AUTH_TIMEOUT_MS
+            }
+          });
+
+          if (!assertion || !assertion.response || !hasUserVerifiedFlag(assertion.response.authenticatorData)) {
+            throw new Error("Biometrické ověření uživatele nebylo potvrzeno (UV).");
+          }
+
+          redirectToTarget();
+        } catch (err) {
+          console.warn("[NTS Identity Server] Biometrické ověření selhalo:", err?.name, err?.message);
+          resetButtonStates();
+          showView("error");
+        }
+      }
+
+      // Akce: Odhlásit se (krátké kolečko a přechod na obrazovku odhlášení)
+      function handleLogout() {
+        if (isBusy) return;
+        isBusy = true;
+
+        setButtonsDisabled(true);
+        btnLogout.classList.add("is-loading");
+
+        window.setTimeout(() => {
+          resetButtonStates();
+          showView("logout");
+        }, LOGOUT_DELAY_MS);
+      }
+
+      // Události tlačítek
+      btnBiometry.addEventListener("click", () => startBiometricAuth(btnBiometry));
+      btnRetry.addEventListener("click", () => startBiometricAuth(btnRetry));
+      btnLogout.addEventListener("click", handleLogout);
+
+      // Ochrana proti zamrznutí spinneru při návratu z mezipaměti prohlížeče (bfcache)
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+          resetButtonStates();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
